@@ -1,0 +1,40 @@
+{
+  "mlflow_run_id": "e8c03e5d8009410a8dafa28d13ce7650",
+  "registered_model": "breast-cancer-classifier",
+  "version": 1,
+  "zenml_run": "baseline_20261213_162642",
+  "data": {
+    "train_md5": "857b185b272be6710bbebb43c22f3fb4",
+    "test_md5": "292d0cd6fda83d01849b324aace75b01",
+    "dvc_lock_train_md5": "857b185b272be6710bbebb43c22f3fb4",
+    "git_commit": "unknown",
+    "n_train": 455,
+    "n_test": 114,
+    "malignant_rate": 0.3736
+  },
+  "cv": {
+    "recall": 0.9529411764705882,
+    "precision": 0.9759036144578314,
+    "f1": 0.9642857142857143,
+    "roc_auc": 0.9952734778121776,
+    "accuracy": 0.9736263736263736,
+    "fn": 8,
+    "fp": 4,
+    "tp": 162,
+    "tn": 281
+  },
+  "test": {
+    "recall": 0.9285714285714286,
+    "precision": 0.975,
+    "f1": 0.9512195121951219,
+    "roc_auc": 0.996031746031746,
+    "accuracy": 0.9649122807017544,
+    "fn": 3,
+    "fp": 1,
+    "tp": 39,
+    "tn": 71
+  },
+  "threshold": 0.5,
+  "min_precision": 0.95,
+  "guardrail_ok": true
+}
