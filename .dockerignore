@@ -1,0 +1,8 @@
+.venv
+.git
+.dvc/cache
+data
+mlruns
+reports
+docs
+**/__pycache__
