@@ -1,13 +1,13 @@
 {
-  "mlflow_run_id": "56f543ee30224e5ab0ad71dd322d64e8",
+  "mlflow_run_id": "41453fb865074b11a49e8bb4a12e352f",
   "registered_model": null,
   "version": null,
-  "zenml_run": "logreg_seuil_precision_20261213_162849",
+  "zenml_run": "logreg_seuil_precision_20261213_164526",
   "data": {
     "train_md5": "857b185b272be6710bbebb43c22f3fb4",
     "test_md5": "292d0cd6fda83d01849b324aace75b01",
     "dvc_lock_train_md5": "857b185b272be6710bbebb43c22f3fb4",
-    "git_commit": "unknown",
+    "git_commit": "499986b",
     "n_train": 455,
     "n_test": 114,
     "malignant_rate": 0.3736
