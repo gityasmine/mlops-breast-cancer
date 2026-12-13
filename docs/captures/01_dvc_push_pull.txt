@@ -1,0 +1,59 @@
+# Preuve DVC push / pull - remote MinIO s3://dvc-breast-cancer - 2026-12-13 16:21
+$ cat .dvc/config
+[core]
+    remote = minio
+['remote "minio"']
+    url = s3://dvc-breast-cancer
+    endpointurl = http://localhost:9000
+    region = us-east-1
+
+$ dvc dag
++----------+ 
+| get_data | 
++----------+ 
+      *      
+      *      
+      *      
+  +-------+  
+  | split |  
+  +-------+  
+
+$ dvc push
+Everything is up to date.
+$ dvc status --cloud
+Cache and remote 'minio' are in sync.
+
+# Contenu du bucket (fichiers adressés par leur md5)
+$ mc ls --recursive local/dvc-breast-cancer
+  files/md5/29/2d0cd6fda83d01849b324aace75b01 (24KiB)
+  files/md5/85/7b185b272be6710bbebb43c22f3fb4 (95KiB)
+  files/md5/ab/761d6a12b5a92820951fdf2bd9a24c (118KiB)
+
+# Simulation d'un nouveau poste : on supprime les données ET le cache local
+$ rm -rf data/raw/breast_cancer.csv data/processed/*.csv .dvc/cache
+$ ls data/raw data/processed
+data/processed:
+
+data/raw:
+
+$ dvc pull
+A       data/processed/test.csv
+A       data/processed/train.csv
+A       data/raw/breast_cancer.csv
+3 files fetched and 3 files added
+
+# Empreintes attendues (dvc.lock, versionné dans Git)
+  ab761d6a12b5a92820951fdf2bd9a24c data/raw/breast_cancer.csv
+  292d0cd6fda83d01849b324aace75b01 data/processed/test.csv
+  857b185b272be6710bbebb43c22f3fb4 data/processed/train.csv
+# Empreintes des fichiers récupérés
+  ab761d6a12b5a92820951fdf2bd9a24c data/raw/breast_cancer.csv
+  292d0cd6fda83d01849b324aace75b01 data/processed/test.csv
+  857b185b272be6710bbebb43c22f3fb4 data/processed/train.csv
+
+$ dvc status
+Data and pipelines are up to date.
+$ dvc repro   # rien à refaire : code, paramètres et données inchangés
+Stage 'get_data' didn't change, skipping
+Stage 'split' didn't change, skipping
+Data and pipelines are up to date.

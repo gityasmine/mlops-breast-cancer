@@ -1,0 +1,6 @@
+[core]
+    remote = minio
+['remote "minio"']
+    url = s3://dvc-breast-cancer
+    endpointurl = http://localhost:9000
+    region = us-east-1

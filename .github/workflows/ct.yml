@@ -1,0 +1,42 @@
+# CT (continuous training) : run "smoke" planifié chaque lundi, ou à la demande.
+# Entraîne la baseline sur un sous-échantillon (30 % du train) et vérifie qu'elle reste au-dessus
+# de seuils minimaux : la chaîne données -> entraînement -> évaluation -> modèle MLflow fonctionne.
+name: CT smoke
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  smoke-train:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: |
+          pip install scikit-learn==1.9.1 pandas==2.3.3 numpy matplotlib pyyaml mlflow==2.22.4
+          pip install --no-deps -e .
+      - name: Données (mêmes étapes que dvc.yaml)
+        run: python -m bc.data get && python -m bc.data split
+      - name: Entraînement smoke (tracking MLflow local)
+        env:
+          MLFLOW_TRACKING_URI: file:./mlruns
+        run: python -m bc.train --smoke --run-name ct_smoke --out smoke.json
+      - name: Contrôle qualité minimal
+        run: |
+          python - <<'PY'
+          import json
+          m = json.load(open("smoke.json"))["test_metrics"]
+          print(m)
+          assert m["roc_auc"] >= 0.95 and m["recall"] >= 0.85, "dégradation du modèle smoke"
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ct-smoke-${{ github.run_number }}
+          path: |
+            smoke.json
+            mlruns/

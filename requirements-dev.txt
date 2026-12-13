@@ -1,0 +1,4 @@
+-r requirements.txt
+-r serving/gateway/requirements.txt
+pytest
+ruff

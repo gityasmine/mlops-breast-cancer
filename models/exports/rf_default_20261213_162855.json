@@ -1,0 +1,40 @@
+{
+  "mlflow_run_id": "3140c97ebbb2461eb39ca49d36a3a624",
+  "registered_model": null,
+  "version": null,
+  "zenml_run": "rf_default_20261213_162855",
+  "data": {
+    "train_md5": "857b185b272be6710bbebb43c22f3fb4",
+    "test_md5": "292d0cd6fda83d01849b324aace75b01",
+    "dvc_lock_train_md5": "857b185b272be6710bbebb43c22f3fb4",
+    "git_commit": "unknown",
+    "n_train": 455,
+    "n_test": 114,
+    "malignant_rate": 0.3736
+  },
+  "cv": {
+    "recall": 0.9352941176470588,
+    "precision": 0.9578313253012049,
+    "f1": 0.9464285714285714,
+    "roc_auc": 0.9888854489164086,
+    "accuracy": 0.9604395604395605,
+    "fn": 11,
+    "fp": 7,
+    "tp": 159,
+    "tn": 278
+  },
+  "test": {
+    "recall": 0.9047619047619048,
+    "precision": 1.0,
+    "f1": 0.95,
+    "roc_auc": 0.994212962962963,
+    "accuracy": 0.9649122807017544,
+    "fn": 4,
+    "fp": 0,
+    "tp": 38,
+    "tn": 72
+  },
+  "threshold": 0.5,
+  "min_precision": 0.95,
+  "guardrail_ok": true
+}
