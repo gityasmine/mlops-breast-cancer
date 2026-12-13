@@ -33,9 +33,10 @@ from bc.serving_model import BreastCancerModel  # noqa: E402
 
 
 def git_commit() -> str:
+    """Commit court du code, suffixé "-dirty" si des fichiers suivis ont été modifiés sans être commités."""
     try:
-        return subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True,
-                                       stderr=subprocess.DEVNULL).strip()
+        cmd = ["git", "describe", "--always", "--dirty", "--abbrev=7", "--exclude=*"]  # sans nom de tag
+        return subprocess.check_output(cmd, cwd=ROOT, text=True, stderr=subprocess.DEVNULL).strip()
     except Exception:
         return "unknown"
 
