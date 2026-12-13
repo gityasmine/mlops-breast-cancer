@@ -1,0 +1,44 @@
+# Monitoring (bonus) : métriques Prometheus exposées par la gateway et collectées par Prometheus - 2026-12-13 16:51
+# Compteurs cumulés depuis le démarrage de la gateway : ils incluent les démos de déploiement (503 pendant
+# les redémarrages du backend) et les run_id d'une première passe d'entraînement, purgée ensuite (e8c03e5d, b51dba19).
+$ curl -s http://localhost:8000/metrics | grep -E "^(gateway|model)_" (extrait)
+gateway_requests_total{endpoint="/health",status="200"} 90.0
+gateway_requests_total{endpoint="/model",status="200"} 9.0
+gateway_requests_total{endpoint="/predict",status="200"} 412.0
+gateway_requests_total{endpoint="/predict",status="503"} 122.0
+gateway_requests_total{endpoint="/health",status="503"} 4.0
+gateway_requests_total{endpoint="/predict",status="422"} 3.0
+gateway_request_latency_seconds_count{endpoint="/health"} 94.0
+gateway_request_latency_seconds_sum{endpoint="/health"} 0.4443021079914615
+gateway_request_latency_seconds_count{endpoint="/model"} 9.0
+gateway_request_latency_seconds_sum{endpoint="/model"} 0.23336257800110616
+gateway_request_latency_seconds_count{endpoint="/predict"} 537.0
+gateway_request_latency_seconds_sum{endpoint="/predict"} 8.948535263993108
+gateway_backend_errors_total{kind="unreachable"} 122.0
+model_predictions_total{label="malignant",model_run_id="e8c03e5d8009410a8dafa28d13ce7650"} 120.0
+model_predictions_total{label="benign",model_run_id="e8c03e5d8009410a8dafa28d13ce7650"} 357.0
+model_predictions_total{label="malignant",model_run_id="b51dba194957428fbb67d8ee21637c51"} 234.0
+model_predictions_total{label="benign",model_run_id="b51dba194957428fbb67d8ee21637c51"} 78.0
+model_predictions_total{label="malignant",model_run_id="52f60aa9616f4bfdba82fdce26e68d05"} 108.0
+model_predictions_total{label="benign",model_run_id="52f60aa9616f4bfdba82fdce26e68d05"} 324.0
+model_predictions_total{label="malignant",model_run_id="2e09b96da63f43de8854a042f106de1d"} 318.0
+model_predictions_total{label="benign",model_run_id="2e09b96da63f43de8854a042f106de1d"} 106.0
+model_probability_malignant_bucket{le="0.1"} 411.0
+model_probability_malignant_bucket{le="0.5"} 865.0
+model_probability_malignant_bucket{le="1.0"} 1645.0
+model_probability_malignant_count 1645.0
+
+# Requêtes PromQL (API Prometheus http://localhost:9090)
+$ sum by (status) (gateway_requests_total{endpoint="/predict"})
+   {'status': '200'} = 412.0
+   {'status': '503'} = 122.0
+   {'status': '422'} = 3.0
+$ histogram_quantile(0.95, sum by (le) (rate(gateway_request_latency_seconds_bucket{endpoint="/predict"}[5m])))
+   {} = 0.0368
+$ sum by (label) (model_predictions_total)
+   {'label': 'malignant'} = 780.0
+   {'label': 'benign'} = 865.0
+$ sum(gateway_backend_errors_total)
+   {} = 122.0
+$ sum(rate(model_probability_malignant_sum[10m])) / sum(rate(model_probability_malignant_count[10m]))
+   {} = 0.4871

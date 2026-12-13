@@ -1,0 +1,27 @@
+# Runs MLflow - expérience 'breast_cancer' (un run par exécution du pipeline ZenML, tag source=zenml)
+# cv_* = validation croisée 5 folds sur le train (sert à choisir) ; test_* = test tenu à l'écart (114 patientes dont 42 malignes)
+                   run famille  seuil  cv_rappel  cv_préc  test_rappel  test_préc  test_auc  FN  FP  commit
+              baseline  logreg  0.500      0.953    0.976        0.929      0.975     0.996   3   1 499986b
+           logreg_C0.1  logreg  0.500      0.935    0.988        0.952      1.000     0.998   2   0 499986b
+            logreg_C10  logreg  0.500      0.941    0.970        0.952      0.976     0.986   2   1 499986b
+       logreg_balanced  logreg  0.500      0.959    0.964        0.952      0.976     0.995   2   1 499986b
+logreg_seuil_precision  logreg  0.302      0.976    0.954        0.976      0.976     0.996   1   1 499986b
+            rf_default      rf  0.500      0.935    0.958        0.905      1.000     0.994   4   0 499986b
+   optuna_best_trial11  logreg  0.402      0.976    0.954        0.976      0.976     0.997   1   1 6647a32
+
+# Tags de traçabilité du run de la v2 (2e09b96da63f43de8854a042f106de1d) :
+  source               zenml
+  family               logreg
+  git_commit           6647a32
+  zenml_run            optuna_best_trial11_20261213_164833
+  data_train_md5       857b185b272be6710bbebb43c22f3fb4
+  dvc_lock_train_md5   857b185b272be6710bbebb43c22f3fb4
+  guardrail_cv_ok      True
+  guardrail_test_ok    True
+
+# Artefacts du run : ['figures/evaluation.png'] ['model/MLmodel', 'model/code', 'model/conda.yaml', 'model/input_example.json', 'model/python_env.yaml', 'model/python_model.pkl', 'model/requirements.txt', 'model/serving_input_example.json']
+
+# Model Registry 'breast-cancer-classifier'
+  version 1 : run 52f60aa9, baseline_20261213_164349, commit 499986b, données 857b185b, seuil 0.500, test rappel 0.9286 / précision 0.9750
+  version 2 : run 2e09b96d, optuna_best_trial11_20261213_164833, commit 6647a32, données 857b185b, seuil 0.402, test rappel 0.9762 / précision 0.9762
+  alias @production -> 1

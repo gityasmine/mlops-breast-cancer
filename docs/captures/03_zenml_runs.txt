@@ -1,0 +1,38 @@
+# ZenML - stack et exécutions du pipeline breast_cancer_training - 2026-12-13 16:49
+$ zenml stack describe bc_stack
+│ COMPONENT_TYPE     │ COMPONENT_NAME │
+│ ARTIFACT_STORE     │ minio_store    │
+│ ORCHESTRATOR       │ local_orch     │
+│ EXPERIMENT_TRACKER │ mlflow_tracker │
+       'bc_stack' stack (ACTIVE)       
+No labels are set for this stack.
+Stack 'bc_stack' with id '0813ee60-fcd4-42d6-8ea3-ced05e5b9425' is owned by user
+Dashboard URL: http://localhost:8081/stacks
+
+$ zenml pipeline runs list
+  baseline_20261213_164349                   completed    8.0s  steps: load_data -> train_model -> evaluate_model -> export_model
+  logreg_C0.1_20261213_164406                completed   37.0s  steps: load_data -> train_model -> evaluate_model -> export_model
+  logreg_C10_20261213_164443                 completed   36.0s  steps: load_data -> train_model -> evaluate_model -> export_model
+  logreg_balanced_20261213_164520            completed    6.0s  steps: load_data -> train_model -> evaluate_model -> export_model
+  logreg_seuil_precision_20261213_164526     completed   66.0s  steps: load_data -> train_model -> evaluate_model -> export_model
+  rf_default_20261213_164632                 completed    7.0s  steps: load_data -> train_model -> evaluate_model -> export_model
+  optuna_best_trial11_20261213_164833        completed   40.0s  steps: load_data -> train_model -> evaluate_model -> export_model
+
+# Détail du run optuna_best_trial11_20261213_164833 (v2)
+  step load_data       completed sorties : train_df, test_df, data_version
+      train_df           -> s3://zenml-artifacts/load_data/train_df/ba26aa5e-6d5c-4e70-8a2d-d411d36856f2/473ebd1f
+      test_df            -> s3://zenml-artifacts/load_data/test_df/ba26aa5e-6d5c-4e70-8a2d-d411d36856f2/d3bbeedc
+      data_version       -> s3://zenml-artifacts/load_data/data_version/ba26aa5e-6d5c-4e70-8a2d-d411d36856f2/ec468d97
+  step train_model     completed sorties : estimator, threshold, cv_metrics, mlflow_run_id
+      estimator          -> s3://zenml-artifacts/train_model/estimator/9abf466f-2057-48bc-a9c5-f3d32abc95b8/cf4ad2be
+      threshold          -> s3://zenml-artifacts/train_model/threshold/9abf466f-2057-48bc-a9c5-f3d32abc95b8/6ccdf303
+      cv_metrics         -> s3://zenml-artifacts/train_model/cv_metrics/9abf466f-2057-48bc-a9c5-f3d32abc95b8/d7c9b00e
+      mlflow_run_id      -> s3://zenml-artifacts/train_model/mlflow_run_id/9abf466f-2057-48bc-a9c5-f3d32abc95b8/c14d6581
+  step evaluate_model  completed sorties : evaluation_report
+      evaluation_report  -> s3://zenml-artifacts/evaluate_model/evaluation_report/d6f2d960-e217-432d-adb4-9fce3e053de2/24ea88c0
+  step export_model    completed sorties : model_card
+      model_card         -> s3://zenml-artifacts/export_model/model_card/db2fc1bc-636d-4ea0-917b-687eab3a4788/b63db669
+
+# Artefact 'model_card' rechargé depuis MinIO :
+   {'registered_model': 'breast-cancer-classifier', 'version': 2, 'mlflow_run_id': '2e09b96da63f43de8854a042f106de1d', 'zenml_run': 'optuna_best_trial11_20261213_164833'}
+   data : {'train_md5': '857b185b272be6710bbebb43c22f3fb4', 'test_md5': '292d0cd6fda83d01849b324aace75b01', 'dvc_lock_train_md5': '857b185b272be6710bbebb43c22f3fb4', 'git_commit': '6647a32', 'n_train': 455, 'n_test': 114, 'malignant_rate': 0.3736}
