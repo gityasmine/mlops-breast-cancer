@@ -1,0 +1,14 @@
+{
+ "test_index": [
+  1,
+  0,
+  87,
+  112
+ ],
+ "truth": [
+  "malignant",
+  "benign",
+  "malignant",
+  "malignant"
+ ]
+}

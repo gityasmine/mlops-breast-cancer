@@ -1,0 +1,49 @@
+# Démo déploiement : inférence v1 -> mise à jour v2 -> rollback v1 - 2026-12-13 16:50
+# Model Registry MLflow 'breast-cancer-classifier' :
+#   version 1 : run 52f60aa9 (baseline_20261213_164349, commit 499986b), seuil 0.500, test rappel 0.9286 / précision 0.9750
+#   version 2 : run 2e09b96d (optuna_best_trial11_20261213_164833, commit 6647a32), seuil 0.402, test rappel 0.9762 / précision 0.9762
+#   alias @production -> 1
+# Patientes de démo : samples/patients.json (4 patientes du jeu de TEST, jamais vues à l'entraînement)
+
+## 1) Inférence avec la v1 en production
+$ curl -X POST http://localhost:8000/predict -H "Content-Type: application/json" -d @samples/patients.json
+  modèle servi : logreg, run 52f60aa9, seuil 0.500
+  patiente test #  1 (vérité : malignant) -> malignant P(malin)=1.000  OK
+  patiente test #  0 (vérité : benign   ) -> benign    P(malin)=0.000  OK
+  patiente test # 87 (vérité : malignant) -> benign    P(malin)=0.315  ERREUR (faux négatif)
+  patiente test #112 (vérité : malignant) -> benign    P(malin)=0.492  ERREUR (faux négatif)
+
+## 2) Mise à jour : la v2 passe en production
+$ bash scripts/deploy.sh 2
+alias @production : version 1 -> 2
+backend prêt en 21 s ; run servi : 2e09b96da63f43de8854a042f106de1d
+OK : version 2 en production
+  client en parallèle (~4 req/s) : 64 OK, 24 en échec (HTTP 503 pendant le redémarrage du backend)
+$ curl -X POST http://localhost:8000/predict ... -d @samples/patients.json
+  modèle servi : logreg, run 2e09b96d, seuil 0.402
+  patiente test #  1 (vérité : malignant) -> malignant P(malin)=1.000  OK
+  patiente test #  0 (vérité : benign   ) -> benign    P(malin)=0.001  OK
+  patiente test # 87 (vérité : malignant) -> malignant P(malin)=0.539  OK
+  patiente test #112 (vérité : malignant) -> malignant P(malin)=0.553  OK
+
+## 3) Rollback vers la v1 (même commande, version précédente)
+$ bash scripts/deploy.sh 1
+alias @production : version 2 -> 1
+backend prêt en 17 s ; run servi : 52f60aa9616f4bfdba82fdce26e68d05
+OK : version 1 en production
+  client en parallèle (~4 req/s) : 58 OK, 17 en échec (HTTP 503 pendant le redémarrage du backend)
+$ curl -X POST http://localhost:8000/predict ... -d @samples/patients.json
+  modèle servi : logreg, run 52f60aa9, seuil 0.500
+  patiente test #  1 (vérité : malignant) -> malignant P(malin)=1.000  OK
+  patiente test #  0 (vérité : benign   ) -> benign    P(malin)=0.000  OK
+  patiente test # 87 (vérité : malignant) -> benign    P(malin)=0.315  ERREUR (faux négatif)
+  patiente test #112 (vérité : malignant) -> benign    P(malin)=0.492  ERREUR (faux négatif)
+
+## 4) Remise en production de la v2 (version retenue)
+$ bash scripts/deploy.sh 2
+alias @production : version 1 -> 2
+backend prêt en 17 s ; run servi : 2e09b96da63f43de8854a042f106de1d
+OK : version 2 en production
+  client en parallèle (~4 req/s) : 59 OK, 14 en échec (HTTP 503 pendant le redémarrage du backend)
+$ curl -s http://localhost:8000/model
+{"family":"logreg","run_id":"2e09b96da63f43de8854a042f106de1d","decision_threshold":0.4020806115140424}
