@@ -1,0 +1,17 @@
+stages:
+  get_data:
+    cmd: python -m bc.data get
+    deps:
+      - src/bc/data.py
+    outs:
+      - data/raw/breast_cancer.csv
+  split:
+    cmd: python -m bc.data split
+    deps:
+      - src/bc/data.py
+      - data/raw/breast_cancer.csv
+    params:
+      - data
+    outs:
+      - data/processed/train.csv
+      - data/processed/test.csv

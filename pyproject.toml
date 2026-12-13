@@ -1,0 +1,19 @@
+[project]
+name = "bc"
+version = "2.0.0"
+description = "Mini-projet MLOps : détection de tumeurs malignes (Breast Cancer Wisconsin)"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "serving/gateway"]

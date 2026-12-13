@@ -1,0 +1,27 @@
+# Paramètres versionnés avec le code (lus par DVC, l'entraînement, ZenML et Optuna).
+data:
+  test_size: 0.2        # split stratifié, test tenu à l'écart jusqu'à l'évaluation finale
+  seed: 42
+
+cv:
+  folds: 5              # validation croisée stratifiée sur le train : sert à comparer les modèles
+  seed: 42
+
+# Métrique principale : rappel de la classe "maligne" (une tumeur maligne ratée = faux négatif grave).
+# Garde-fou : précision >= min_precision (sinon "tout prédire malin" aurait un rappel de 1).
+guardrail:
+  min_precision: 0.95
+
+baseline:               # v1
+  family: logreg
+  C: 1.0
+  threshold: 0.5
+
+optuna:                 # v2
+  n_trials: 20
+  seed: 42
+
+mlflow:
+  experiment: breast_cancer
+  optuna_experiment: breast_cancer_optuna
+  registered_model: breast-cancer-classifier

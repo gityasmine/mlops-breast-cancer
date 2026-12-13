@@ -1,0 +1,39 @@
+schema: '2.0'
+stages:
+  get_data:
+    cmd: python -m bc.data get
+    deps:
+    - path: src/bc/data.py
+      hash: md5
+      md5: f646c1d48260efae6d1129131993eef9
+      size: 2188
+    outs:
+    - path: data/raw/breast_cancer.csv
+      hash: md5
+      md5: ab761d6a12b5a92820951fdf2bd9a24c
+      size: 121388
+  split:
+    cmd: python -m bc.data split
+    deps:
+    - path: data/raw/breast_cancer.csv
+      hash: md5
+      md5: ab761d6a12b5a92820951fdf2bd9a24c
+      size: 121388
+    - path: src/bc/data.py
+      hash: md5
+      md5: f646c1d48260efae6d1129131993eef9
+      size: 2188
+    params:
+      params.yaml:
+        data:
+          test_size: 0.2
+          seed: 42
+    outs:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 292d0cd6fda83d01849b324aace75b01
+      size: 24714
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 857b185b272be6710bbebb43c22f3fb4
+      size: 97169
